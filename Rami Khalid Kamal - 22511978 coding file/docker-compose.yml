@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+  # ── Backend API Gateway (connects to ES, TheHive, MISP, Cortex) ──
+  nexasoc-api:
+    build: ./server
+    container_name: nexasoc-api
+    ports:
+      - "4000:4000"
+    environment:
+      - ES_URL=https://192.168.24.131:9200
+      - ES_USER=elastic
+      - ES_PASS=G02GeAuxzvY3mYHnXwWQ
+      - THEHIVE_URL=http://host.docker.internal:9000
+      - THEHIVE_API_KEY=${THEHIVE_API_KEY}
+      - MISP_URL=https://host.docker.internal:8443
+      - MISP_API_KEY=${MISP_API_KEY}
+      - CORTEX_URL=http://host.docker.internal:9001
+      - CORTEX_API_KEY=${CORTEX_API_KEY}
+      - N8N_URL=${N8N_URL:-http://host.docker.internal:5678}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - NEXASOC_URL=${NEXASOC_URL:-http://host.docker.internal:3000}
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./server/users.json:/app/users.json
+
+  # ── Frontend Dashboard (React + Nginx) ──
+  nexasoc-dashboard:
+    build: .
+    container_name: nexasoc-dashboard
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nexasoc-api
+    restart: unless-stopped
+
+  # ── n8n Automation Engine ──
+  n8n:
+    image: n8nio/n8n
+    container_name: nexasoc-n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=strongpassword
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - GOOGLE_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - N8N_ENV_VAR_ALLOWED_LIST=GOOGLE_API_KEY,GEMINI_API_KEY
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./n8n/n8n_data:/home/node/.n8n

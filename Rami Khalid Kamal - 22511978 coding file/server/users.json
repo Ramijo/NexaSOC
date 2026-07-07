@@ -1,0 +1,10 @@
+{
+  "nexasoc@mm.local": {
+    "salt": "433659f835074285382876817657dd6e",
+    "hash": "52c0731f53b3fe76030b8fa97d5d302bb4cb31f8ea0db91ac93e48bb897836711c1ce525fcfc116e1626c22ac7011bbf63344649684841a3cbda37663bcf08b7"
+  },
+  "testuser@postman.com": {
+    "salt": "939f36e6dfb6774a3e7ee856d32dd63a",
+    "hash": "ca8bfb435761c4d51e52f789f1aa9eaae3e904a432ac961b87dcc457d2787535c2ad62aae81f5cacc0190375df5c71a203042274f385d772b8bfaeb35e71b0b3"
+  }
+}

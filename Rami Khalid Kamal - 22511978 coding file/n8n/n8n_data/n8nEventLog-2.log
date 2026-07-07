@@ -1,0 +1,2 @@
+{"__type":"$$EventMessageAudit","id":"eadcc0d0-a179-4af2-848b-2476ebcf9760","ts":"2026-03-14T19:51:37.195+00:00","eventName":"n8n.audit.user.login.success","message":"n8n.audit.user.login.success","payload":{"userId":"29a9f142-bcb2-4a92-8255-5449989c79f0","_email":"ramimoharamkk@gmail.com","_firstName":"Rami","_lastName":"Moharam","globalRole":"global:owner","authenticationMethod":"email"}}
+{"__type":"$$EventMessageConfirm","confirm":"eadcc0d0-a179-4af2-848b-2476ebcf9760","ts":"2026-03-14T19:51:37.196+00:00","source":{"id":"0","name":"eventBus"}}

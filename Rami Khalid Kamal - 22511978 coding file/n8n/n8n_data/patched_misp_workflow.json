@@ -1,0 +1,1391 @@
+[
+  {
+    "updatedAt": "2026-04-20T00:43:12.106Z",
+    "createdAt": "2026-03-14T21:20:30.345Z",
+    "id": "agYtHO4NXqn4tS7C",
+    "name": "NexaSOC - Multi-Analyzer Pipeline",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "wazuh-test",
+          "options": {}
+        },
+        "id": "c1659fad-2441-4efe-ac22-aff22f6857d3",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -1024,
+          -320
+        ],
+        "webhookId": "3b84c3ae-08ad-4120-ad00-ddf06f696e94"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "={{ $json.headers['user-agent'] }}\n{{ $json.body.syscheck.path }}\n{{ $json.body.timestamp }}\n{{ $json.body.rule.id }}\n{{ $json.body.rule.level }}\n{{ $json.body.rule.description }}\n\n{{ $json.body.syscheck.sha256_after }}\n{{ $json.body.syscheck.md5_after }}\n{{ $json.body.syscheck.sha1_after }}\n{{ $json.body.syscheck.event }}\n{{ $json.body.syscheck.changed_attributes }}",
+          "include": "={{ $json.headers }}\n{{ $json.body.syscheck }}",
+          "options": {}
+        },
+        "id": "c57867ef-92ef-4b16-b016-4b601151dcd4",
+        "name": "Split Out",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          -800,
+          -320
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "96474edc-528e-4b93-bbfc-4de97e46d22b",
+                "leftValue": "={{ $('Webhook').item.json.body.rule.level }}",
+                "rightValue": 7,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "499896a3-467c-4dd0-ac18-1f77c184de3e",
+        "name": "If",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -1024,
+          336
+        ]
+      },
+      {
+        "parameters": {
+          "resource": "case",
+          "caseFields": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "title": "=File Integrity Alert - {{ $('Webhook').item.json.body.syscheck.path }}",
+              "tlp": 2,
+              "pap": 2,
+              "startDate": "={{ $('Webhook').item.json.body.timestamp }}",
+              "description": "={\n  \"description\": \"File integrity change detected on endpoint {{ $('Webhook').item.json.headers['user-agent'] }}. File {{ $('Webhook').item.json.body.syscheck.path }} was modified. Hash values changed indicating potential tampering.\"\n}",
+              "severity": 2
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "displayName": "Title",
+                "id": "title",
+                "type": "string",
+                "removed": false,
+                "required": true,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Description",
+                "id": "description",
+                "type": "string",
+                "removed": false,
+                "required": true,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Severity (Severity of information)",
+                "id": "severity",
+                "type": "options",
+                "options": [
+                  {
+                    "name": "Low",
+                    "value": 1
+                  },
+                  {
+                    "name": "Medium",
+                    "value": 2
+                  },
+                  {
+                    "name": "High",
+                    "value": 3
+                  },
+                  {
+                    "name": "Critical",
+                    "value": 4
+                  }
+                ],
+                "removed": false,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Start Date",
+                "id": "startDate",
+                "type": "dateTime",
+                "removed": false,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "End Date",
+                "id": "endDate",
+                "type": "dateTime",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Tags",
+                "id": "tags",
+                "type": "string",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Flag",
+                "id": "flag",
+                "type": "boolean",
+                "removed": false,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "TLP (Confidentiality of information)",
+                "id": "tlp",
+                "type": "options",
+                "options": [
+                  {
+                    "name": "White",
+                    "value": 0
+                  },
+                  {
+                    "name": "Green",
+                    "value": 1
+                  },
+                  {
+                    "name": "Amber",
+                    "value": 2
+                  },
+                  {
+                    "name": "Red",
+                    "value": 3
+                  }
+                ],
+                "removed": false,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "PAP (Level of exposure of information)",
+                "id": "pap",
+                "type": "options",
+                "options": [
+                  {
+                    "name": "White",
+                    "value": 0
+                  },
+                  {
+                    "name": "Green",
+                    "value": 1
+                  },
+                  {
+                    "name": "Amber",
+                    "value": 2
+                  },
+                  {
+                    "name": "Red",
+                    "value": 3
+                  }
+                ],
+                "removed": false,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Summary",
+                "id": "summary",
+                "type": "string",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Status",
+                "id": "status",
+                "type": "options",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false,
+                "options": [
+                  {
+                    "name": "Duplicated",
+                    "value": "Duplicated",
+                    "description": "Stage: Closed"
+                  },
+                  {
+                    "name": "FalsePositive",
+                    "value": "FalsePositive",
+                    "description": "Stage: Closed"
+                  },
+                  {
+                    "name": "Indeterminate",
+                    "value": "Indeterminate",
+                    "description": "Stage: Closed"
+                  },
+                  {
+                    "name": "InProgress",
+                    "value": "InProgress",
+                    "description": "Stage: InProgress"
+                  },
+                  {
+                    "name": "New",
+                    "value": "New",
+                    "description": "Stage: New"
+                  },
+                  {
+                    "name": "Other",
+                    "value": "Other",
+                    "description": "Stage: Closed"
+                  },
+                  {
+                    "name": "TruePositive",
+                    "value": "TruePositive",
+                    "description": "Stage: Closed"
+                  }
+                ]
+              },
+              {
+                "displayName": "Assignee",
+                "id": "assignee",
+                "type": "options",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false,
+                "options": [
+                  {
+                    "name": "Nexauser",
+                    "value": "nexasoc@mm.local"
+                  }
+                ]
+              },
+              {
+                "displayName": "Case Template",
+                "id": "caseTemplate",
+                "type": "options",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false,
+                "options": []
+              },
+              {
+                "displayName": "Tasks",
+                "id": "tasks",
+                "type": "array",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Sharing Parameters",
+                "id": "sharingParameters",
+                "type": "array",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              },
+              {
+                "displayName": "Observable Rule",
+                "id": "observableRule",
+                "type": "string",
+                "removed": true,
+                "required": false,
+                "display": true,
+                "defaultMatch": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "id": "eadbc974-1747-427c-8723-850c5a643d85",
+        "name": "Create a case",
+        "type": "n8n-nodes-base.theHiveProject",
+        "typeVersion": 1,
+        "position": [
+          -352,
+          -320
+        ],
+        "credentials": {
+          "theHiveProjectApi": {
+            "id": "MbXoykLnTBbUCclO",
+            "name": "The Hive 5 account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {
+            "systemMessage": "You are NexaSOC AI Assistant - a Security Operations Center analyst.\n\nYou receive results from 6 parallel Cortex analyzers:\n- AbuseIPDB: IP abuse confidence score and report categories\n- MaxMind GeoIP: IP geolocation (country, city, ISP, ASN)\n- VirusTotal (Hash): File hash scan across 70+ AV engines\n- FileInfo: PE/PDF/OLE file metadata and structure analysis\n- AbuseFinder: Abuse contacts for domains (WHOIS-based)\n- VirusTotal (URL): URL reputation scan\n\nBe concise and actionable. Format:\n**Summary** | **Risk Level** (Critical/High/Medium/Low) | **Analyzer Findings** | **Recommended Actions**"
+          }
+        },
+        "id": "9e2d3fd3-7d2f-4e5d-8964-384d04e2f981",
+        "name": "AI Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          736,
+          -320
+        ]
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "74f02c96-aa8c-4e1d-bf4a-4babcb440629",
+        "name": "Google Gemini Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          752,
+          -96
+        ],
+        "credentials": {
+          "googlePalmApi": {
+            "id": "KvQFcWp5YuCEr0MJ",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "contextWindowLength": 10
+        },
+        "id": "4a83ff02-f80a-4bf1-98bc-37c83cd3ff1e",
+        "name": "Redis Chat Memory",
+        "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+        "typeVersion": 1.5,
+        "position": [
+          880,
+          -96
+        ],
+        "credentials": {
+          "redis": {
+            "id": "6CQGTxS8CtUqJFFq",
+            "name": "Redis account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "getAll",
+          "indexId": "vpn",
+          "limit": 5,
+          "simple": false,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.elasticsearch",
+        "typeVersion": 1,
+        "position": [
+          -1024,
+          -544
+        ],
+        "id": "7b469836-75fc-438d-8b9d-202807dd75c1",
+        "name": "Get many documents",
+        "credentials": {
+          "elasticsearchApi": {
+            "id": "gmc1je23IpwdThhN",
+            "name": "Elasticsearch account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "e6d96e74-95e8-4c04-825b-6b053dabb1c6",
+                "leftValue": "={{ $('Webhook').item.json.body.rule.level }}",
+                "rightValue": 7,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -576,
+          -320
+        ],
+        "id": "5856bac5-9692-47e7-b1f2-d6c8321bb61e",
+        "name": "If1"
+      },
+      {
+        "parameters": {
+          "analyzer": "f57fd92d1ec39731d78243a2e6f2dc16::VirusTotal_GetReport_3_1",
+          "observableType": "hash",
+          "observableValue": "={{ $('Webhook').item.json.body.syscheck.sha256_after }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.cortex",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          -320
+        ],
+        "id": "0eb85fe9-c417-497e-9764-a4a80bd9ad39",
+        "name": "Execute Malware bazar",
+        "credentials": {
+          "cortexApi": {
+            "id": "jBCNK6s0ioCLmSbp",
+            "name": "Cortex account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "attribute",
+          "operation": "create",
+          "eventId": "={{ $('Create MISP Event').item.json.id }}",
+          "type": "sha256",
+          "value": "={{ $('Webhook').item.json.body.syscheck.sha256_after }}",
+          "category": "Payload delivery",
+          "toIds": true,
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.misp",
+        "typeVersion": 1,
+        "position": [
+          560,
+          -320
+        ],
+        "id": "5754eb41-e101-4444-9e68-b2d0cc0884ef",
+        "name": "Create an attribute",
+        "credentials": {
+          "mispApi": {
+            "id": "YXsaTP7o85PvdC06",
+            "name": "MISP account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "event",
+          "operation": "create",
+          "info": "=Automated N8N Incident - {{$('Webhook').item.json.body.syscheck.path}}",
+          "orgc_id": "NexaSoc",
+          "additionalFields": {
+            "threatLevelId": 2,
+            "analysis": "0"
+          }
+        },
+        "id": "misp-create-event-1776647614",
+        "name": "Create MISP Event",
+        "type": "n8n-nodes-base.misp",
+        "typeVersion": 1,
+        "position": [
+          320,
+          -320
+        ],
+        "credentials": {
+          "mispApi": {
+            "id": "YXsaTP7o85PvdC06",
+            "name": "MISP account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "eventTag",
+          "operation": "add",
+          "eventId": "={{ $('Create MISP Event').item.json.id }}",
+          "tagId": "tlp:amber"
+        },
+        "id": "misp-add-tag-1776647614",
+        "name": "Add MISP Tag",
+        "type": "n8n-nodes-base.misp",
+        "typeVersion": 1,
+        "position": [
+          800,
+          -320
+        ],
+        "credentials": {
+          "mispApi": {
+            "id": "YXsaTP7o85PvdC06",
+            "name": "MISP account 2"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Split Out",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out": {
+        "main": [
+          [
+            {
+              "node": "If1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [],
+          []
+        ]
+      },
+      "Create a case": {
+        "main": [
+          [
+            {
+              "node": "Execute Malware bazar",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis Chat Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          []
+        ]
+      },
+      "Get many documents": {
+        "main": [
+          []
+        ]
+      },
+      "If1": {
+        "main": [
+          [
+            {
+              "node": "Create a case",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Execute Malware bazar": {
+        "main": [
+          [
+            {
+              "node": "Create MISP Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create an attribute": {
+        "main": [
+          [
+            {
+              "node": "Add MISP Tag",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create MISP Event": {
+        "main": [
+          [
+            {
+              "node": "Create an attribute",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false,
+      "callerPolicy": "workflowsFromSameOwner"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "bd353909-72fc-4d86-b19c-9173d8e9e05e",
+    "activeVersionId": "110215f4-3830-4b41-8c83-4c81acf1a7da",
+    "versionCounter": 737,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-03-14T21:20:30.348Z",
+        "createdAt": "2026-03-14T21:20:30.348Z",
+        "role": "workflow:owner",
+        "workflowId": "agYtHO4NXqn4tS7C",
+        "projectId": "4xnnScseQd0f9bpr",
+        "project": {
+          "updatedAt": "2026-03-14T21:18:31.237Z",
+          "createdAt": "2026-03-14T21:16:53.980Z",
+          "id": "4xnnScseQd0f9bpr",
+          "name": "Nexa Blue <nexablue84@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "6fa30b7d-f2b5-4a07-af49-a2b1f89d0a60"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-03-31T02:19:38.000Z",
+    "createdAt": "2026-03-31T02:18:12.477Z",
+    "id": "375hVaFVweqhrMHf",
+    "name": "My workflow 2",
+    "description": null,
+    "active": false,
+    "isArchived": true,
+    "nodes": [
+      {
+        "parameters": {},
+        "id": "73009585-deef-4493-8b23-610f64272a19",
+        "name": "When clicking \"Test workflow\"",
+        "type": "n8n-nodes-base.manualTrigger",
+        "position": [
+          -1120,
+          512
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "url": "={{ $json.source_image }}",
+          "options": {}
+        },
+        "id": "d4661ea7-d2db-4481-9f42-319cea758a94",
+        "name": "Fetch Source Image",
+        "type": "n8n-nodes-base.httpRequest",
+        "position": [
+          -800,
+          512
+        ],
+        "typeVersion": 4.2
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "result",
+          "options": {}
+        },
+        "id": "d3ba8da6-bd6e-4fe5-8c1a-e6cb560e51ab",
+        "name": "Split Out Results Only",
+        "type": "n8n-nodes-base.splitOut",
+        "position": [
+          -368,
+          544
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "leftValue": "",
+              "caseSensitive": true,
+              "typeValidation": "strict"
+            },
+            "combinator": "and",
+            "conditions": [
+              {
+                "id": "367d83ef-8ecf-41fe-858c-9bfd78b0ae9f",
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                },
+                "leftValue": "={{ $json.score }}",
+                "rightValue": 0.9
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "27b2c089-4e05-4b7b-8d05-c59fdf7d9513",
+        "name": "Filter Score >= 0.9",
+        "type": "n8n-nodes-base.filter",
+        "position": [
+          -192,
+          544
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "operation": "crop",
+          "width": "={{ $json.box.xmax - $json.box.xmin }}",
+          "height": "={{ $json.box.ymax - $json.box.ymin }}",
+          "positionX": "={{ $json.box.xmin }}",
+          "positionY": "={{ $json.box.ymin }}",
+          "options": {
+            "fileName": "={{ $binary.data.fileName.split('.')[0].urlEncode()+'-'+$json.label.urlEncode() + '-' + $itemIndex }}.jpg",
+            "format": "jpeg"
+          }
+        },
+        "id": "52b280b9-b8a0-45ff-8880-de6080cf2f13",
+        "name": "Crop Object From Image",
+        "type": "n8n-nodes-base.editImage",
+        "position": [
+          288,
+          656
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "9e95d951-8530-4a80-bd00-6bb55623a71f",
+                "name": "CLOUDFLARE_ACCOUNT_ID",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "id": "66807a90-63a1-4d4e-886e-e8abf3019a34",
+                "name": "model",
+                "type": "string",
+                "value": "@cf/facebook/detr-resnet-50"
+              },
+              {
+                "id": "a13ccde6-e6e3-46f4-afa3-2134af7bc765",
+                "name": "source_image",
+                "type": "string",
+                "value": "https://images.pexels.com/photos/2293367/pexels-photo-2293367.jpeg?auto=compress&cs=tinysrgb&w=600"
+              },
+              {
+                "id": "0734fc55-b414-47f7-8b3e-5c880243f3ed",
+                "name": "elasticsearch_index",
+                "type": "string",
+                "value": "n8n-image-search"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "66160b08-c5af-4023-91ba-0e9c673a1132",
+        "name": "Set Variables",
+        "type": "n8n-nodes-base.set",
+        "position": [
+          -960,
+          512
+        ],
+        "typeVersion": 3.3
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://api.cloudflare.com/client/v4/accounts/{{ $('Set Variables').item.json.CLOUDFLARE_ACCOUNT_ID }}/ai/run/{{ $('Set Variables').item.json.model }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "cloudflareApi",
+          "sendBody": true,
+          "contentType": "binaryData",
+          "inputDataFieldName": "data",
+          "options": {}
+        },
+        "id": "e78d2980-1129-46c8-8f2f-dbddb84926b0",
+        "name": "Use Detr-Resnet-50 Object Classification",
+        "type": "n8n-nodes-base.httpRequest",
+        "position": [
+          -560,
+          544
+        ],
+        "typeVersion": 4.2
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.cloudinary.com/v1_1/daglih2g8/image/upload",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpQueryAuth",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "upload_preset",
+                "value": "n8n-workflows-preset"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "multipart-form-data",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "parameterType": "formBinaryData",
+                "name": "file",
+                "inputDataFieldName": "data"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "9703716b-b2df-4b3c-a6b0-9817fcbd085e",
+        "name": "Upload to Cloudinary",
+        "type": "n8n-nodes-base.httpRequest",
+        "position": [
+          592,
+          608
+        ],
+        "typeVersion": 4.2
+      },
+      {
+        "parameters": {
+          "operation": "create",
+          "indexId": "={{ $('Set Variables').item.json.elasticsearch_index }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldId": "image_url",
+                "fieldValue": "={{ $json.secure_url.replace('upload','upload/f_auto,q_auto') }}"
+              },
+              {
+                "fieldId": "source_image_url",
+                "fieldValue": "={{ $('Set Variables').item.json.source_image }}"
+              },
+              {
+                "fieldId": "label",
+                "fieldValue": "={{ $('Crop Object From Image').item.json.label }}"
+              },
+              {
+                "fieldId": "metadata",
+                "fieldValue": "={{ JSON.stringify(Object.assign($('Crop Object From Image').item.json, { filename: $json.original_filename })) }}"
+              }
+            ]
+          },
+          "additionalFields": {},
+          "options": {}
+        },
+        "id": "bfbea28f-7688-4e38-b056-0ada183475c4",
+        "name": "Create Docs In Elasticsearch",
+        "type": "n8n-nodes-base.elasticsearch",
+        "position": [
+          784,
+          608
+        ],
+        "typeVersion": 1,
+        "credentials": {
+          "elasticsearchApi": {
+            "id": "gmc1je23IpwdThhN",
+            "name": "Elasticsearch account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## 1. Get Source Image\n[Read more about setting variables for your workflow](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.set)\n\nFor this demo, we'll manually define an image to process. In production however, this image can come from a variety of sources such as drives, webhooks and more.",
+          "height": 381.6388867600897,
+          "width": 541.1455500767354,
+          "color": 7
+        },
+        "id": "185dff53-70f9-4563-8500-aa90def94238",
+        "name": "Sticky Note",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1184,
+          352
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "content": "## 2. Use Detr-Resnet-50 Object Classification\n[Learn more about Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)\n\nNot all AI workflows need an LLM! As in this example, we're using a non-LLM vision model to parse the source image and return what objects are contained within. The image search feature we're building will be based on the objects in the image making for a much more granular search via object association.\n\nWe'll use the Cloudflare Workers AI service which conveniently provides this model via API use.",
+          "height": 437.4680103498263,
+          "width": 579.7748008857744,
+          "color": 7
+        },
+        "id": "bc85426d-00fb-4838-9f0b-2da04204c56f",
+        "name": "Sticky Note1",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -624,
+          304
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "content": "## 3. Crop Objects Out of Source Image\n[Read more about Editing Images in n8n](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.editimage)\n\nWith our objects identified by their bounding boxes, we can \"cut\" them out of the source image as separate images.",
+          "height": 371.9272151757119,
+          "width": 466.35460775498495,
+          "color": 7
+        },
+        "id": "e5227703-1b86-4b53-aa19-6097140b3f61",
+        "name": "Sticky Note2",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          0,
+          480
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "content": "## 4. Index Object Images In ElasticSearch\n[Read more about using ElasticSearch](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.elasticsearch)\n\nBy storing the newly created object images externally and indexing them in Elasticsearch, we now have a foundation for our Image Search service which queries by object association.",
+          "height": 386.06196032653685,
+          "width": 478.20345439832454,
+          "color": 7
+        },
+        "id": "ef55ab98-6cb9-4f36-9882-de25484f82ce",
+        "name": "Sticky Note3",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          512,
+          400
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "content": "Fig 1. Result of Classification\n![image of classification](https://res.cloudinary.com/daglih2g8/image/upload/f_auto,q_auto,w_300/v1/n8n-workflows/ywtzjcmqrypihci1npgh)",
+          "height": 462.65463700396174,
+          "width": 328.419768654291,
+          "color": 7
+        },
+        "id": "8afa2782-4f1a-4173-a99b-8d4b80539c2a",
+        "name": "Sticky Note4",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          0,
+          0
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "url": "={{ $('Set Variables').item.json.source_image }}",
+          "options": {}
+        },
+        "id": "20412217-5846-4d65-9342-e191eb0c78d5",
+        "name": "Fetch Source Image Again",
+        "type": "n8n-nodes-base.httpRequest",
+        "position": [
+          80,
+          656
+        ],
+        "typeVersion": 4.2
+      },
+      {
+        "parameters": {
+          "content": "## Try It Out!\n### This workflow does the following:\n* Downloads an image\n* Uses an object classification AI model to identify objects in the image.\n* Crops the objects out from the original image into new image files.\n* Indexes the image's object in an Elasticsearch Database to enable image search.\n\n### Need Help?\nJoin the [Discord](https://discord.com/invite/XPKeKXeB7d) or ask in the [Forum](https://community.n8n.io/)!\n\nHappy Hacking!",
+          "height": 352.41026669883723,
+          "width": 359.6648027457353
+        },
+        "id": "1f8d8449-0e4d-406d-b3cc-8c475d913b9b",
+        "name": "Sticky Note8",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1584,
+          352
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2261\u0192\u00dc\u00bf**Required**\n* Set your variables here first!",
+          "height": 291.6881468483679,
+          "width": 172.9365918827757
+        },
+        "id": "d89c8d2a-d2f9-4423-8407-617040f26ba8",
+        "name": "Sticky Note5",
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1008,
+          512
+        ],
+        "typeVersion": 1
+      }
+    ],
+    "connections": {
+      "Set Variables": {
+        "main": [
+          [
+            {
+              "node": "Fetch Source Image",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Source Image": {
+        "main": [
+          [
+            {
+              "node": "Use Detr-Resnet-50 Object Classification",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filter Score >= 0.9": {
+        "main": [
+          [
+            {
+              "node": "Fetch Source Image Again",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upload to Cloudinary": {
+        "main": [
+          [
+            {
+              "node": "Create Docs In Elasticsearch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Crop Object From Image": {
+        "main": [
+          [
+            {
+              "node": "Upload to Cloudinary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out Results Only": {
+        "main": [
+          [
+            {
+              "node": "Filter Score >= 0.9",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Source Image Again": {
+        "main": [
+          [
+            {
+              "node": "Crop Object From Image",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking \"Test workflow\"": {
+        "main": [
+          [
+            {
+              "node": "Set Variables",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Use Detr-Resnet-50 Object Classification": {
+        "main": [
+          [
+            {
+              "node": "Split Out Results Only",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "098e4d53-f82a-4a94-afc1-b68b3e266912",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-03-31T02:18:12.483Z",
+        "createdAt": "2026-03-31T02:18:12.483Z",
+        "role": "workflow:owner",
+        "workflowId": "375hVaFVweqhrMHf",
+        "projectId": "4xnnScseQd0f9bpr",
+        "project": {
+          "updatedAt": "2026-03-14T21:18:31.237Z",
+          "createdAt": "2026-03-14T21:16:53.980Z",
+          "id": "4xnnScseQd0f9bpr",
+          "name": "Nexa Blue <nexablue84@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "6fa30b7d-f2b5-4a07-af49-a2b1f89d0a60"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-04-09T16:02:09.877Z",
+    "createdAt": "2026-04-09T16:02:09.877Z",
+    "id": "qRmaXM3wByNX0bSO",
+    "name": "AI agent chat",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "ef4c6982-f746-4d48-944b-449f8bdbb69f",
+        "name": "When chat message received",
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "position": [
+          368,
+          240
+        ],
+        "webhookId": "53c136fe-3e77-4709-a143-fe82746dd8b6",
+        "typeVersion": 1.1
+      },
+      {
+        "parameters": {
+          "contextWindowLength": 10,
+          "sessionKey": "={{ $json.sessionId || 'default-session' }}"
+        },
+        "id": "e6183978-5077-4252-9718-6b36b6a7cd74",
+        "name": "Simple Memory",
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "position": [
+          720,
+          464
+        ],
+        "typeVersion": 1.3
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "mode": "list",
+            "value": "gpt-4o-mini"
+          },
+          "options": {}
+        },
+        "id": "1719e956-f9c8-48f5-9744-ee62345a9f7d",
+        "name": "OpenAI Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "position": [
+          576,
+          464
+        ],
+        "typeVersion": 1.2
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "f0815af7-da61-4863-9cfa-b35be836b59c",
+        "name": "SerpAPI",
+        "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+        "position": [
+          848,
+          464
+        ],
+        "typeVersion": 1
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "2d3b4012-bd5f-46d5-be6d-af1ede6c155b",
+        "name": "AI Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "position": [
+          592,
+          240
+        ],
+        "typeVersion": 1.8
+      }
+    ],
+    "connections": {
+      "SerpAPI": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false
+    },
+    "staticData": null,
+    "meta": {
+      "templateId": "1954"
+    },
+    "pinData": {},
+    "versionId": "26c9bde9-fe19-4faf-afea-8793dcc16df1",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-04-09T16:02:09.885Z",
+        "createdAt": "2026-04-09T16:02:09.885Z",
+        "role": "workflow:owner",
+        "workflowId": "qRmaXM3wByNX0bSO",
+        "projectId": "4xnnScseQd0f9bpr",
+        "project": {
+          "updatedAt": "2026-03-14T21:18:31.237Z",
+          "createdAt": "2026-03-14T21:16:53.980Z",
+          "id": "4xnnScseQd0f9bpr",
+          "name": "Nexa Blue <nexablue84@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "6fa30b7d-f2b5-4a07-af49-a2b1f89d0a60"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
